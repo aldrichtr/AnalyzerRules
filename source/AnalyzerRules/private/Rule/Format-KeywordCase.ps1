@@ -67,7 +67,7 @@ function Format-KeywordCase {
     # Specific category setting (e.g. FormatNamedBlock)
     $catSettings = Get-RuleSetting $categoryName
     if ($null -ne $catSettings) {
-      if ($catSettings.ContainsKey('Enabled') -and $catSettings.Enabled -eq $false) {
+      if ($catSettings.ContainsKey('Enable') -and $catSettings.Enable -eq $false) {
         $case = [StringCase]::None
       } elseif ($null -ne ${catSettings}?.Case) {
         $case = $catSettings.Case | ConvertTo-StringCaseType
@@ -77,7 +77,7 @@ function Format-KeywordCase {
     # Explicit rule-level settings (highest priority)
     $ruleSettings = Get-RuleSetting $ruleName
     if ($null -ne $ruleSettings) {
-      if (-not $ruleSettings.ContainsKey('Enabled') -or $ruleSettings.Enabled -eq $false) {
+      if (-not $ruleSettings.ContainsKey('Enable') -or $ruleSettings.Enable -eq $false) {
         $case = [StringCase]::None
       } elseif ($ruleSettings.ContainsKey('Case')) {
         $case = $ruleSettings.Case | ConvertTo-StringCaseType

@@ -7,7 +7,7 @@
     @{
       Name       = 'Category=lower, keyword is lower - no violation'
       Settings   = @{
-        FormatIterationControl = @{ Enabled = $true; Case = 'lower' }
+        FormatIterationControl = @{ Enable = $true; Case = 'lower' }
       }
       Script     = 'do { } until ($true)'
       Expected   = 'pass'
@@ -15,7 +15,7 @@
     @{
       Name       = 'Category=lower, keyword is UPPER - violation'
       Settings   = @{
-        FormatIterationControl = @{ Enabled = $true; Case = 'lower' }
+        FormatIterationControl = @{ Enable = $true; Case = 'lower' }
       }
       Script     = 'DO { } until ($true)'
       Expected   = 'fail'
@@ -24,7 +24,7 @@
     @{
       Name       = 'Category=upper, keyword is upper - no violation'
       Settings   = @{
-        FormatIterationControl = @{ Enabled = $true; Case = 'upper' }
+        FormatIterationControl = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'DO { } until ($true)'
       Expected   = 'pass'
@@ -32,7 +32,7 @@
     @{
       Name       = 'Category=upper, keyword is lower - violation'
       Settings   = @{
-        FormatIterationControl = @{ Enabled = $true; Case = 'upper' }
+        FormatIterationControl = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'do { } until ($true)'
       Expected   = 'fail'
@@ -41,7 +41,7 @@
     @{
       Name       = 'Category=capital, keyword is Capital - no violation'
       Settings   = @{
-        FormatIterationControl = @{ Enabled = $true; Case = 'capital' }
+        FormatIterationControl = @{ Enable = $true; Case = 'capital' }
       }
       Script     = 'Do { } until ($true)'
       Expected   = 'pass'
@@ -49,7 +49,7 @@
     @{
       Name       = 'Category=capital, keyword is lower - violation'
       Settings   = @{
-        FormatIterationControl = @{ Enabled = $true; Case = 'capital' }
+        FormatIterationControl = @{ Enable = $true; Case = 'capital' }
       }
       Script     = 'do { } until ($true)'
       Expected   = 'fail'
@@ -80,7 +80,7 @@
       Name       = 'FormatKeyword=lower, Category=upper - Category wins, lower violates'
       Settings   = @{
         FormatKeywords = @{ Case = 'lower' }
-        FormatIterationControl = @{ Enabled = $true; Case = 'upper' }
+        FormatIterationControl = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'do { } until ($true)'
       Expected   = 'fail'
@@ -90,7 +90,7 @@
       Name       = 'FormatKeyword=lower, Category=upper - Category wins, UPPER passes'
       Settings   = @{
         FormatKeywords = @{ Case = 'lower' }
-        FormatIterationControl = @{ Enabled = $true; Case = 'upper' }
+        FormatIterationControl = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'DO { } until ($true)'
       Expected   = 'pass'
@@ -104,11 +104,11 @@
       Expected   = 'pass'
     }
 
-    # -- Settings: Enabled = false --
+    # -- Settings: Enable = false --
     @{
-      Name       = 'Category Enabled=false - no violation regardless of case'
+      Name       = 'Category Enable=false - no violation regardless of case'
       Settings   = @{
-        FormatIterationControl = @{ Enabled = $false; Case = 'lower' }
+        FormatIterationControl = @{ Enable = $false; Case = 'lower' }
       }
       Script     = 'DO { } until ($true)'
       Expected   = 'pass'

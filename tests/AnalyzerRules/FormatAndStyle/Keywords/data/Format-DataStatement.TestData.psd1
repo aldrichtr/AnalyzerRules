@@ -7,7 +7,7 @@
     @{
       Name       = 'Category=lower, keyword is lower - no violation'
       Settings   = @{
-        FormatNamedBlock = @{ Enabled = $true; Case = 'lower' }
+        FormatNamedBlock = @{ Enable = $true; Case = 'lower' }
       }
       Script     = 'data { ''hello'' }'
       Expected   = 'pass'
@@ -15,7 +15,7 @@
     @{
       Name       = 'Category=lower, keyword is UPPER - violation'
       Settings   = @{
-        FormatNamedBlock = @{ Enabled = $true; Case = 'lower' }
+        FormatNamedBlock = @{ Enable = $true; Case = 'lower' }
       }
       Script     = 'DATA { ''hello'' }'
       Expected   = 'fail'
@@ -24,7 +24,7 @@
     @{
       Name       = 'Category=upper, keyword is upper - no violation'
       Settings   = @{
-        FormatNamedBlock = @{ Enabled = $true; Case = 'upper' }
+        FormatNamedBlock = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'DATA { ''hello'' }'
       Expected   = 'pass'
@@ -32,7 +32,7 @@
     @{
       Name       = 'Category=upper, keyword is lower - violation'
       Settings   = @{
-        FormatNamedBlock = @{ Enabled = $true; Case = 'upper' }
+        FormatNamedBlock = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'data { ''hello'' }'
       Expected   = 'fail'
@@ -41,7 +41,7 @@
     @{
       Name       = 'Category=capital, keyword is Capital - no violation'
       Settings   = @{
-        FormatNamedBlock = @{ Enabled = $true; Case = 'capital' }
+        FormatNamedBlock = @{ Enable = $true; Case = 'capital' }
       }
       Script     = 'Data { ''hello'' }'
       Expected   = 'pass'
@@ -49,7 +49,7 @@
     @{
       Name       = 'Category=capital, keyword is lower - violation'
       Settings   = @{
-        FormatNamedBlock = @{ Enabled = $true; Case = 'capital' }
+        FormatNamedBlock = @{ Enable = $true; Case = 'capital' }
       }
       Script     = 'data { ''hello'' }'
       Expected   = 'fail'
@@ -80,7 +80,7 @@
       Name       = 'FormatKeyword=lower, Category=upper - Category wins, lower violates'
       Settings   = @{
         FormatKeywords = @{ Case = 'lower' }
-        FormatNamedBlock = @{ Enabled = $true; Case = 'upper' }
+        FormatNamedBlock = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'data { ''hello'' }'
       Expected   = 'fail'
@@ -90,7 +90,7 @@
       Name       = 'FormatKeyword=lower, Category=upper - Category wins, UPPER passes'
       Settings   = @{
         FormatKeywords = @{ Case = 'lower' }
-        FormatNamedBlock = @{ Enabled = $true; Case = 'upper' }
+        FormatNamedBlock = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'DATA { ''hello'' }'
       Expected   = 'pass'
@@ -104,11 +104,11 @@
       Expected   = 'pass'
     }
 
-    # -- Settings: Enabled = false --
+    # -- Settings: Enable = false --
     @{
-      Name       = 'Category Enabled=false - no violation regardless of case'
+      Name       = 'Category Enable=false - no violation regardless of case'
       Settings   = @{
-        FormatNamedBlock = @{ Enabled = $false; Case = 'lower' }
+        FormatNamedBlock = @{ Enable = $false; Case = 'lower' }
       }
       Script     = 'DATA { ''hello'' }'
       Expected   = 'pass'

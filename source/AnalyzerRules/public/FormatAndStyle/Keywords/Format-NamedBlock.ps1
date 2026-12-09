@@ -15,7 +15,7 @@ function Format-NamedBlock {
     ```powershell
     Rules = @{
       FormatNamedBlock = @{
-         Enabled = $true
+         Enable = $true
          Case = 'lower'
       }
     }

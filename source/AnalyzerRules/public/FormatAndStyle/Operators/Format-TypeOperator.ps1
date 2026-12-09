@@ -29,8 +29,8 @@ function Format-TypeOperator {
     # TODO(Defaults): If DefaultCase Setting is set then we might not want to break if not configured
     #! break early if this rule is explicitly disabled
     if ($null -ne $ruleArgs) {
-      if (($ruleArgs.ContainsKey('Enabled')) -and
-        ($ruleArgs.Enabled -eq $false)) {
+      if (($ruleArgs.ContainsKey('Enable')) -and
+        ($ruleArgs.Enable -eq $false)) {
         Write-Debug 'Rule is disabled in settings'
         <#! The Rule is not enabled so we return from the function #>
         return $null

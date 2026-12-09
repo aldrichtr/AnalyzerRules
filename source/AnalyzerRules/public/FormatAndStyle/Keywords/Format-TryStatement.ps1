@@ -15,7 +15,7 @@ function Format-TryStatement {
     ```powershell
     Rules = @{
       FormatTryStatement = @{
-         Enabled = $true
+         Enable = $true
          Case = 'lower'
       }
     }

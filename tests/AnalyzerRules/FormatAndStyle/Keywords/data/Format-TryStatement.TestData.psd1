@@ -7,7 +7,7 @@
     @{
       Name       = 'Category=lower, keyword is lower - no violation'
       Settings   = @{
-        FormatExceptionHandler = @{ Enabled = $true; Case = 'lower' }
+        FormatExceptionHandler = @{ Enable = $true; Case = 'lower' }
       }
       Script     = 'try { 1 } catch { }'
       Expected   = 'pass'
@@ -15,7 +15,7 @@
     @{
       Name       = 'Category=lower, keyword is UPPER - violation'
       Settings   = @{
-        FormatExceptionHandler = @{ Enabled = $true; Case = 'lower' }
+        FormatExceptionHandler = @{ Enable = $true; Case = 'lower' }
       }
       Script     = 'TRY { 1 } catch { }'
       Expected   = 'fail'
@@ -24,7 +24,7 @@
     @{
       Name       = 'Category=upper, keyword is upper - no violation'
       Settings   = @{
-        FormatExceptionHandler = @{ Enabled = $true; Case = 'upper' }
+        FormatExceptionHandler = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'TRY { 1 } catch { }'
       Expected   = 'pass'
@@ -32,7 +32,7 @@
     @{
       Name       = 'Category=upper, keyword is lower - violation'
       Settings   = @{
-        FormatExceptionHandler = @{ Enabled = $true; Case = 'upper' }
+        FormatExceptionHandler = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'try { 1 } catch { }'
       Expected   = 'fail'
@@ -41,7 +41,7 @@
     @{
       Name       = 'Category=capital, keyword is Capital - no violation'
       Settings   = @{
-        FormatExceptionHandler = @{ Enabled = $true; Case = 'capital' }
+        FormatExceptionHandler = @{ Enable = $true; Case = 'capital' }
       }
       Script     = 'Try { 1 } catch { }'
       Expected   = 'pass'
@@ -49,7 +49,7 @@
     @{
       Name       = 'Category=capital, keyword is lower - violation'
       Settings   = @{
-        FormatExceptionHandler = @{ Enabled = $true; Case = 'capital' }
+        FormatExceptionHandler = @{ Enable = $true; Case = 'capital' }
       }
       Script     = 'try { 1 } catch { }'
       Expected   = 'fail'
@@ -80,7 +80,7 @@
       Name       = 'FormatKeyword=lower, Category=upper - Category wins, lower violates'
       Settings   = @{
         FormatKeywords = @{ Case = 'lower' }
-        FormatExceptionHandler = @{ Enabled = $true; Case = 'upper' }
+        FormatExceptionHandler = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'try { 1 } catch { }'
       Expected   = 'fail'
@@ -90,7 +90,7 @@
       Name       = 'FormatKeyword=lower, Category=upper - Category wins, UPPER passes'
       Settings   = @{
         FormatKeywords = @{ Case = 'lower' }
-        FormatExceptionHandler = @{ Enabled = $true; Case = 'upper' }
+        FormatExceptionHandler = @{ Enable = $true; Case = 'upper' }
       }
       Script     = 'TRY { 1 } catch { }'
       Expected   = 'pass'
@@ -104,11 +104,11 @@
       Expected   = 'pass'
     }
 
-    # -- Settings: Enabled = false --
+    # -- Settings: Enable = false --
     @{
-      Name       = 'Category Enabled=false - no violation regardless of case'
+      Name       = 'Category Enable=false - no violation regardless of case'
       Settings   = @{
-        FormatExceptionHandler = @{ Enabled = $false; Case = 'lower' }
+        FormatExceptionHandler = @{ Enable = $false; Case = 'lower' }
       }
       Script     = 'TRY { 1 } catch { }'
       Expected   = 'pass'
