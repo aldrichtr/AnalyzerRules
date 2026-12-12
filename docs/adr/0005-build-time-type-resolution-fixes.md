@@ -104,6 +104,11 @@ never got the same treatment.
 
 ## Notes
 
+- See
+  [history/2026-12-12-keywordcase-test-failure-investigation.md](../history/2026-12-12-keywordcase-test-failure-investigation.md)
+  for the investigative trail - the order bugs were found in, dead ends (a disproven early repro result),
+  and an open question about why attribute-argument-position type resolution behaves differently from
+  ordinary usage under `Import-Module`.
 - Confirmed via isolated `.psm1`/`Import-Module` repros (not committed to this repo) that: (a) attribute
   shorthand resolution for a custom `Attribute` subclass requires a type accelerator registered under the
   *short* name specifically, not just the class's own declared name; (b) that requirement is unique to
