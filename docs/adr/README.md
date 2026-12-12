@@ -21,3 +21,4 @@ what we **will do**. Lightweight **Michael Nygard** format.
 |          [0003](0003-pester-6-assertion-dsl.md)             | Pester 6 `Should-*` assertion DSL, not legacy `Should -Be`                                | Accepted |
 |          [0004](0004-git-tag-semver-versioning.md)          | SemVer computed at build time from git tags (`git describe`); `ModuleVersion` not hand-edited | Accepted |
 |          [0005](0005-build-time-type-resolution-fixes.md)   | Build-time type resolution fixes: `.ps1` classes/enums, attribute-shorthand accelerators, `[OutputType]` qualification, `-NoEnumerate` collections | Accepted |
+|          [0006](0006-stringcase-sibling-source-module.md)   | Split `StringCase` into its own sibling source module (`source/StringCase/`), `RequiredModules` + cross-module type-accelerator `suffix.ps1` | Accepted |
