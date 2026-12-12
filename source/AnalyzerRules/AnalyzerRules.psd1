@@ -72,7 +72,7 @@
         LicenseUri = 'https://github.com/aldrichtr/AnalyzerRules/LICENSE.md'
         ProjectUri = 'https://github.com/aldrichtr/AnalyzerRules'
         # IconUri = ''
-        # PreRelease = ''
+        Prerelease = ''
         RequireLicenseAcceptance = $false
         ExternalModuleDependencies = @()
         ReleaseNotes = ''

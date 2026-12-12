@@ -12,6 +12,25 @@ $sourcePath = $sourceDir
 $projectName = ($BuildRoot | Split-Path -Leaf)
 $manifest = (Join-Path $sourceDir $projectName "${projectName}.psd1")
 
+function Resolve-SemVer {
+  <#
+  .SYNOPSIS
+     Compute the module's SemVer from git tags, mirroring ../PSMarkdig and ../PowerGit.
+  .NOTES
+     No GitVersion dependency: `git describe --tags --match 'v*' --long` ->
+     `vX.Y.Z-<commits>-g<sha>`; tag exactly -> `X.Y.Z`. No tags yet -> `0.1.0-<sha>` (fallback `0.1.0`).
+  #>
+  $sha = ''
+  if (Get-Command 'git' -ErrorAction SilentlyContinue) {
+    $desc = git -C $BuildRoot describe --tags --match 'v*' --long 2>$null
+    if ($LASTEXITCODE -eq 0 -and $desc) { return ("$desc".Trim() -replace '^v', '') }
+    $raw = git -C $BuildRoot rev-parse --short HEAD 2>$null
+    if ($raw) { $sha = "$raw".Trim() }
+  }
+  if ($sha) { return "0.1.0-$sha" }
+  return '0.1.0'
+}
+
 task Clean {
   @('stage', 'out')
   | ForEach-Object {
@@ -40,10 +59,11 @@ task Compile -Before Build {
 }
 
 task Build -Before Test {
+  $semver = Resolve-SemVer
   Get-ChildItem -Path $sourceDir -Directory
   | ForEach-Object {
     Set-Location $_
-    Build-Module -OutputDirectory '..\..\stage'
+    Build-Module -OutputDirectory '..\..\stage' -SemVer $semver
   }
   Set-Location $BuildRoot
 }
@@ -80,8 +100,7 @@ task CreateDocs -After Build -If ($WithDocs) {
 
 
 
-task bumpVersion {
-  $versionInfo = Get-GitVersion
-  Update-Metadata -Path $manifest -PropertyName ModuleVersion -Value $versionInfo.MajorMinorPatch
-  Update-Metadata -Path $manifest -PropertyName PreRelease -Value $versionInfo.InformationalVersion
-}
+# NOTE: ModuleVersion is no longer hand-bumped in the manifest. `Build-Module` is given a
+# `-SemVer` computed by `Resolve-SemVer` (git tag + commits-since + short sha) in the `Build`
+# task above, matching ../PSMarkdig and ../PowerGit. See docs/adr/0004-git-tag-semver-versioning.md.
+# Release: tag `vX.Y.Z` on `main`.
