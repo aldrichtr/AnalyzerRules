@@ -8,3 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial release
 
+### Changed
+- `StringCase` split out of `source/AnalyzerRules` into its own sibling source module,
+  `source/StringCase/` (own manifest/GUID), with `AnalyzerRules` depending on it via
+  `RequiredModules`. No change to the module's public surface. See
+  [ADR-0006](docs/adr/0006-stringcase-sibling-source-module.md).
+

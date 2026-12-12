@@ -7,6 +7,12 @@ covering format/style/coding conventions. The module source lives at
 `source/AnalyzerRules`; the built/staged module ends up at
 `stage/AnalyzerRules/<version>/`.
 
+This repo also holds a second, sibling source module, `source/StringCase`
+(a general-purpose case conversion/testing toolkit with no PSScriptAnalyzer
+dependency), which `AnalyzerRules` depends on via `RequiredModules`. See
+[ADR-0006](docs/adr/0006-stringcase-sibling-source-module.md) and "Module
+source layout" below.
+
 For additional details see the following documents:
 
 - [Roadmap](docs/ROADMAP.md) Living task list (`Topic`/`Group` checkboxes); the single source for "what's
@@ -63,7 +69,11 @@ importing both `PSScriptAnalyzer` and the staged `AnalyzerRules.psd1` into
 the session — the custom `[RuleCategory(...)]` attribute used on every rule
 function requires the module (which registers it as a type accelerator) to
 already be loaded, or every test errors with
-`Cannot find the type for custom attribute 'RuleCategory'`.
+`Cannot find the type for custom attribute 'RuleCategory'`. `AnalyzerRules`
+also requires `StringCase` (`RequiredModules`); `.build.ps1` adds both
+`source/` and `stage/` to `$env:PSModulePath` so `Import-Module
+AnalyzerRules` resolves it automatically — if importing manually outside
+`Invoke-Build`, make sure one of those is on `$env:PSModulePath` first.
 
 ## Test framework: Pester 6, not Pester 5/legacy
 
@@ -88,6 +98,20 @@ are dot-sourced, `.psm1` files are `using module`-d, `.psd1` files are
 `Import-Module`-d. There's no manually maintained export list to edit when
 adding a function — just drop the file in the right folder. See
 [ADR-0002](docs/adr/0002-generic-source-module-loader.md).
+
+`source/StringCase/StringCase.psm1` is an unmodified copy of the same
+generic loader — the two source modules under `source/` share this
+template rather than each having bespoke loading code. `.build.ps1`'s
+`Build`/`generateBuildConfig` tasks and the external dev-kit's
+`loadSourceModules.ps1`/`loadStagedModules.ps1` all loop over every
+directory under `source/`/`stage/` generically, so adding a third sibling
+module needs no build-tooling changes — just the module's own
+`<Name>.psm1`/`<Name>.psd1` plus a `RequiredModules` entry on whichever
+manifest consumes it. If a new sibling module defines a `class`/`enum`
+consumed by another module, it needs its own `suffix.ps1` type-accelerator
+registration (see `source/StringCase/suffix.ps1`) — a built module's
+`class`/`enum` is only visible within that module's own session state
+otherwise. See [ADR-0006](docs/adr/0006-stringcase-sibling-source-module.md).
 
 ## Rule conventions specific to this repo
 

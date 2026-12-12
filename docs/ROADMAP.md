@@ -36,12 +36,17 @@ backlog/priority field exists.
 
 ## Current state (2026-12-12)
 
-- **Module.** PowerShell module `AnalyzerRules`, source layout `source/AnalyzerRules`, one function per
-  `.ps1`, generic "source module template" loader (`AnalyzerRules.psm1`), no manually maintained export
-  list (`FunctionsToExport = '*'`). See [ADR-0002](adr/0002-generic-source-module-loader.md).
-- **Build.** `InvokeBuild` (`.build.ps1`) + `ModuleBuilder` + `PsdKit`. `Invoke-Build Build` stages to
-  `stage/AnalyzerRules/<version>/`; `Invoke-Build Test` delegates to an external, non-repo DevKit script
-  (`%APPDATA%\DevKit\tools\runTests.ps1`) that may not exist in every environment. See `AGENTS.md`.
+- **Modules.** Two sibling PowerShell source modules in this repo: `AnalyzerRules`
+  (`source/AnalyzerRules`) and `StringCase` (`source/StringCase`), each one function per `.ps1`, each using
+  the same generic "source module template" loader (`AnalyzerRules.psm1`/`StringCase.psm1`), no manually
+  maintained export list (`FunctionsToExport = '*'`). `AnalyzerRules.psd1` depends on `StringCase` via
+  `RequiredModules`. See [ADR-0002](adr/0002-generic-source-module-loader.md) and
+  [ADR-0006](adr/0006-stringcase-sibling-source-module.md).
+- **Build.** `InvokeBuild` (`.build.ps1`) + `ModuleBuilder` + `PsdKit`, looping generically over every
+  `source/*` directory (so both modules build the same way, no per-module build logic).
+  `Invoke-Build Build` stages to `stage/<ModuleName>/<version>/`; `Invoke-Build Test` delegates to an
+  external, non-repo DevKit script (`%APPDATA%\DevKit\tools\runTests.ps1`) that may not exist in every
+  environment. See `AGENTS.md`.
 - **Versioning.** SemVer computed at build time from git tags (`git describe --tags --match 'v*' --long`);
   `ModuleVersion` in the manifest is a static placeholder, never hand-edited. No tags exist yet (first
   build/tag will be `0.1.0`/`v0.1.0`). See [ADR-0004](adr/0004-git-tag-semver-versioning.md).
@@ -58,11 +63,12 @@ backlog/priority field exists.
   - `FormatAndStyle/Operators` - `Format-TypeOperator` (case of type operators like `-as`/`-is`).
   - `FormatAndStyle/Parameters` - `Format-ParameterBlock`.
   - `Conformance` - `Measure-FunctionNameMatchesFileName`, `Measure-ParameterPosition`.
-  - `StringCase` - a full case-conversion/testing toolkit (`Convert-Case`, `ConvertTo-*Case` for Camel,
-    Cobol, Constant, Dot, Kebab, Pascal, Snake, Train; `Test-*Case` counterparts; `Test-Case`,
-    `Test-StringCase`, `Get-CasePattern`, `Split-Phrase`, `ConvertTo-StringCaseType`). Not PSScriptAnalyzer
-    rules themselves - they're the engine the `Format-*` rules and a future `Format-StringCase`-family rule
-    would use to enforce case on identifiers, not just keywords.
+  - `StringCase` (own sibling module, `source/StringCase/`, not `AnalyzerRules` itself) - a full
+    case-conversion/testing toolkit (`Convert-Case`, `ConvertTo-*Case` for Camel, Cobol, Constant, Dot,
+    Kebab, Pascal, Snake, Train; `Test-*Case` counterparts; `Test-Case`, `Test-StringCase`,
+    `Get-CasePattern`, `Split-Phrase`, `ConvertTo-StringCaseType`). Not PSScriptAnalyzer rules themselves -
+    it's the engine the `Format-*` rules and a future `Format-StringCase`-family rule would use to enforce
+    case on identifiers, not just keywords. See [ADR-0006](adr/0006-stringcase-sibling-source-module.md).
 - **Scaffolded, not yet implemented:** `HelpAndDocumentation/`, `ManifestsAndData/`, `Performance/` (each
   currently only a `.gitkeep` placeholder directory under `source/AnalyzerRules/public/`).
 - **Git.** `main` is the default branch; trunk-based, PR-only, merge-commit workflow; PR #3 merged
@@ -116,6 +122,10 @@ backlog/priority field exists.
       `Build-Module -SemVer` expects; removes a `Cannot set Prerelease in module manifest` build warning.
 - [ ] `requirements.psd1` lists `PsdKit`, `Configuration`, `Metadata` - confirm these are still the full
       and correct set as new rule categories are implemented.
+- [x] Move the `StringCase` toolkit out of `source/AnalyzerRules` into its own sibling source module,
+      `source/StringCase/`, in this same repo. See
+      [ADR-0006](adr/0006-stringcase-sibling-source-module.md). A follow-on Topic (splitting it into a
+      fully separate repo/published module) is deferred, not yet filed.
 
 ## Architecture Decision Records
 
@@ -160,7 +170,8 @@ necessarily changing source) - see `Format-RuleName.ps1`'s `.DESCRIPTION` for th
 - [x] **Conformance** - naming/structure conformance checks *(Group)*
   - [x] Measure-FunctionNameMatchesFileName
   - [x] Measure-ParameterPosition
-- [x] **StringCase** - case conversion/testing toolkit (not rules themselves) *(Group)*
+- [x] **StringCase** - case conversion/testing toolkit (own sibling module, `source/StringCase/`, not
+      rules themselves - see [ADR-0006](adr/0006-stringcase-sibling-source-module.md)) *(Group)*
   - [x] Convert-Case / ConvertTo-StringCaseType / Get-CasePattern / Split-Phrase / Test-Case /
         Test-StringCase
   - [x] Per-case ConvertTo-*/Test-* pairs: Camel, Cobol, Constant, Dot, Kebab, Pascal, Snake, Train

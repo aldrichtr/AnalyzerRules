@@ -8,9 +8,24 @@ $stitchDir = (Join-Path $env:APPDATA 'DevKit')
 $toolsDir = (Join-Path $stitchDir 'tools')
 $sourceDir = (Join-Path $BuildRoot 'source')
 $sourcePath = $sourceDir
+$stageDir = (Join-Path $BuildRoot 'stage')
 
 $projectName = ($BuildRoot | Split-Path -Leaf)
 $manifest = (Join-Path $sourceDir $projectName "${projectName}.psd1")
+
+# This repo now holds more than one source module (e.g. AnalyzerRules, StringCase), and
+# AnalyzerRules declares StringCase as a RequiredModules dependency. The dev-kit's own
+# loadSourceModules.ps1/loadStagedModules.ps1 scripts (outside this repo) Import-Module each
+# source/stage directory independently in alphabetical order, which cannot guarantee a
+# dependency loads before its dependent. Adding both directories to PSModulePath lets ordinary
+# module dependency resolution (RequiredModules) find a sibling module regardless of that
+# iteration order. $sourceDir is added last so it is searched first - Test should resolve
+# RequiredModules against source, not a (possibly stale) stage build.
+foreach ($dir in @($stageDir, $sourceDir)) {
+  if (($dir | Test-Path) -and ($env:PSModulePath -notlike "*$dir*")) {
+    $env:PSModulePath = "$dir$([IO.Path]::PathSeparator)$env:PSModulePath"
+  }
+}
 
 function Resolve-SemVer {
   <#

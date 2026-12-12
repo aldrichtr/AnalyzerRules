@@ -44,7 +44,7 @@
     # PowerShellVersion = ''
     # PowershellHostName = ''
     # PowershellHestVersion = ''
-    # RequiredModules = ''
+    RequiredModules = @('StringCase')
     # RequiredAssemblies = ''
     # ProcessorArchitecture = ''
     # DotNetFrameworkVersion = ''
