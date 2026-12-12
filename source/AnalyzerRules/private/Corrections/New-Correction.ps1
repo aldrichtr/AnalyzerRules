@@ -9,7 +9,7 @@ function New-Correction {
   [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute(
     'PSUseShouldProcessForStateChangingFunctions', '',
     Justification = 'Function does not change system state')]
-  [OutputType([CorrectionExtent])]
+  [OutputType([Microsoft.Windows.PowerShell.ScriptAnalyzer.Generic.CorrectionExtent])]
   [CmdletBinding()]
   param(
     # SECTION Line numbers
