@@ -78,18 +78,6 @@ parses every `source/*/public|private/**/*.ps1` file and runs
 `Invoke-ScriptAnalyzer` against it, tagged `'cq','code-quality'`. Use
 `-ExcludeTag 'cq'` to skip it when iterating on unit tests.
 
-## Known failing tests (current branch state)
-
-As of this writing, `Invoke-Build Test` reports **109 failures**, all in
-`tests/AnalyzerRules/FormatAndStyle/Keywords/KeywordCase.Tests.ps1`, with
-`RuntimeException: Unable to find type [CorrectionExtent]` thrown from
-`Format-KeywordCase.ps1` (inside `New-Correction`, which constructs a
-`[Microsoft.Windows.PowerShell.ScriptAnalyzer.Generic.CorrectionExtent]`).
-The type resolves fine when PSScriptAnalyzer is imported standalone, so
-this looks like a module-load-order issue specific to that test file/task,
-not a missing dependency. Root cause not confirmed — don't assume new
-failures elsewhere are related to this one without checking.
-
 ## Module source layout
 
 `source/AnalyzerRules/AnalyzerRules.psm1` is a generic "source module

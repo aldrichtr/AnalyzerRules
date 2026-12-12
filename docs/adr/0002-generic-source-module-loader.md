@@ -53,11 +53,10 @@ code - it's a reusable pattern copied across the author's sibling module project
   for type accelerators like `[RuleCategoryAttribute]` and `[StringCase]` to exist before rule functions
   that use them as attribute/parameter types are dot-sourced. `LoadOrder.txt` exists as an escape hatch if
   alphabetical order ever stops being sufficient, but none is currently needed/present in this module.
-- A known, separate, module-load-order issue (`Unable to find type [CorrectionExtent]` in
-  `KeywordCase.Tests.ps1`, documented in `AGENTS.md`'s "Known failing tests" section) has not been root-caused
-  as of this writing; it may or may not be related to this loader's behavior under test harnesses that
-  import the module differently than normal (e.g. re-importing after PSScriptAnalyzer is already loaded).
-  Not assumed to be caused by this ADR's decision without further investigation.
+- The `Unable to find type [CorrectionExtent]` failures formerly noted here as "not root-caused" turned
+  out to be unrelated to this dev-mode loader: they were four separate bugs specific to the **built/staged**
+  module (which `Build-Module` generates independently of this file). See
+  [ADR-0005](0005-build-time-type-resolution-fixes.md) for the confirmed root causes and fixes.
 
 ## Alternatives considered
 

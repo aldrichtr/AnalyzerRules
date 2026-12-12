@@ -72,14 +72,16 @@ backlog/priority field exists.
 
 ### Bugs
 
-- [ ] **Known failing tests:** `Invoke-Build Test` reports 109 failures, all in
-  `tests/AnalyzerRules/FormatAndStyle/Keywords/KeywordCase.Tests.ps1`, with `RuntimeException: Unable to
-  find type [CorrectionExtent]` thrown from `Format-KeywordCase.ps1` (inside `New-Correction`, which
-  constructs a `[Microsoft.Windows.PowerShell.ScriptAnalyzer.Generic.CorrectionExtent]`). The type
-  resolves fine when PSScriptAnalyzer is imported standalone, so this looks like a module-load-order issue
-  specific to that test file/task, not a missing dependency. Root cause not confirmed - don't assume new
-  failures elsewhere are related to this one without checking. See `AGENTS.md`'s "Known failing tests"
-  section.
+- [x] **Known failing tests (fixed):** `Invoke-Build Test` reported 109 failures in
+  `tests/AnalyzerRules/FormatAndStyle/Keywords/KeywordCase.Tests.ps1`. Root-caused as four separate bugs
+  specific to the built/staged module (not the dev-mode loader): (1) `classes/`/`enum/` `.psm1` files
+  silently dropped by `Build-Module` (only `.ps1` is concatenated); (2) custom `[Attribute]` subclasses
+  need their short-name alias registered as a type accelerator for `[RuleCategory(...)]`-style shorthand
+  to resolve outside dev mode; (3) `[OutputType([ShortName])]` needs full qualification, not just `using
+  namespace`, for external-assembly types; (4) a `List[T]`-returning function must use
+  `Write-Output $collection -NoEnumerate` or an empty/1-item list unrolls to `$null`/the bare item on the
+  pipeline. All four fixed; `Invoke-Build Test` now reports 1494 passed, 0 failed, 0 skipped. See
+  [ADR-0005](adr/0005-build-time-type-resolution-fixes.md).
 
 ### Design and consistency
 
@@ -102,7 +104,7 @@ backlog/priority field exists.
       (`Measure-FunctionNameMatchesFileName`, `Measure-ParameterPosition`) - only
       `tests/AnalyzerRules/FormatAndStyle/Keywords/` and `.../Operators/Format-TypeOperator.Tests.ps1`
       exist for `FormatAndStyle`.
-- [ ] Resolve the `KeywordCase.Tests.ps1` `[CorrectionExtent]` failure (see "Bugs" above) before trusting
+- [x] Resolve the `KeywordCase.Tests.ps1` `[CorrectionExtent]` failure (see "Bugs" above) before trusting
       green `Invoke-Build Test` runs as a release gate.
 
 ### Manifest and dependencies
@@ -172,6 +174,5 @@ The following categories are scaffolded (empty placeholder directories) and in t
 
 ## Still open
 
-- `KeywordCase.Tests.ps1`'s `[CorrectionExtent]` failures (109 tests) - see "Bugs" above.
 - Dependency-free git-tag SemVer is in place; no tags exist yet, so every build today reports a
   `0.1.0-<sha>` prerelease version until the first `v*` tag is created.
