@@ -58,6 +58,40 @@ task Compile -Before Build {
   }
 }
 
+task generateBuildConfig -Before Build {
+  <#
+  .SYNOPSIS
+     Write each source module's build.psd1 explicitly, mirroring ../PSMarkdig.
+  .NOTES
+     ModuleBuilder's `Build-Module` only concatenates *.ps1* files under `SourceDirectories`
+     into the built .psm1 - a `.psm1`/`.psd1` file dropped in `classes/` or `enum/` is silently
+     skipped (see docs/adr/0002-generic-source-module-loader.md). Writing SourceDirectories
+     here explicitly (rather than relying on ModuleBuilder's own default) keeps that contract
+     visible instead of implicit, and gives every source module the same generated config.
+  #>
+  $generatedFileWarning = (@(
+      ('#' * 80), '## ModuleBuilder Configuration File', ('#' * 80),
+      '## Do not make changes to this file, it will be overwritten by the build', ('#' * 80),
+      "## Generated at $(Get-Date -Format 'yyyy.MM.dd HH:mm')"
+    ) -join "`n")
+  Get-ChildItem -Path $sourceDir -Directory
+  | ForEach-Object {
+    $moduleName = $_.Name
+    $buildConfigPath = Join-Path $_.FullName 'build.psd1'
+    $generatedFileWarning | Set-Content $buildConfigPath
+    $suffixArg = if (Test-Path (Join-Path $_.FullName 'suffix.ps1')) { "    Suffix = 'suffix.ps1'`n" } else { '' }
+    @(
+      '@{',
+      "    Path = '$moduleName.psd1'",
+      "    OutputDirectory = '../stage'",
+      '    VersionedOutputDirectory = $true',
+      "    SourceDirectories = @('enum', 'classes', 'private', 'public')",
+      "$suffixArg    Target = 'CleanBuild'",
+      '}'
+    ) -join "`n" | Add-Content $buildConfigPath
+  }
+}
+
 task Build -Before Test {
   $semver = Resolve-SemVer
   Get-ChildItem -Path $sourceDir -Directory
