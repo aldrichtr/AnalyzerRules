@@ -25,7 +25,10 @@
     }
 
     PSUseCorrectCasing         = @{
-      Enable = $true
+      Enable        = $true
+      CheckOperator = $true
+      CheckKeyword  = $true
+      CheckCommands = $true
     }
 
     PSUseConsistentWhitespace  = @{
