@@ -7,6 +7,36 @@ covering format/style/coding conventions. The module source lives at
 `source/AnalyzerRules`; the built/staged module ends up at
 `stage/AnalyzerRules/<version>/`.
 
+For additional details see the following documents:
+
+- [Roadmap](docs/ROADMAP.md) Living task list (`Topic`/`Group` checkboxes); the single source for "what's
+  next"
+- [Architecture Decision Records](docs/adr/README.md) Durable design decisions
+- [History](docs/history/README.md) Dated, append-only research notes, corrections, and session handoffs -
+  not edited after the fact
+
+## Branching strategy
+
+Lightweight **trunk-based** development, **pull requests only**. `main` is the default branch and trunk.
+
+1. Branch short-lived off latest `main`: `feat/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>`,
+   `refactor/<slug>`, `test/<slug>`. slug = kebab-case. Keep branches short; one logical change.
+   **Conventional Commits** (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci`, `perf`;
+   `feat!:`/`BREAKING CHANGE:` -> major).
+2. **Pull requests only.** Push the branch, open a PR. **Merge commit** (not squash/rebase) - version is
+   computed from commits-since-tag, see "Versions" below.
+3. **Release:** tag `vX.Y.Z` on `main`.
+4. After merge: `git switch main && git pull`; delete the merged branch (local + remote).
+
+## Versions
+
+**SemVer 2.0.0** computed at **build time** from git tags, not hand-edited:
+`git describe --tags --match 'v*' --long` -> tag exactly `X.Y.Z`; commits since a tag ->
+`X.Y.Z-<n>-g<shortsha>`; no tag yet -> `0.1.0-<sha>` (fallback `0.1.0`). Passed as `-SemVer` to
+`Build-Module` in the `Build` task. `ModuleVersion` in `source/AnalyzerRules/AnalyzerRules.psd1` stays a
+static placeholder. No `GitVersion.yml`/`dotnet-gitversion` dependency. See
+[ADR-0004](docs/adr/0004-git-tag-semver-versioning.md).
+
 ## Build / test commands
 
 Uses `InvokeBuild` (`.build.ps1`), `ModuleBuilder`, and `PsdKit`. Required
@@ -41,23 +71,12 @@ Tests use the **Pester 6 assertion DSL** (`Should-Be`, `Should-BeNull`,
 `Should-HaveType`, `Should-BeLikeString`, `Should-NotBeNull`, ...), not the
 legacy `Should -Be` operator syntax. Both Pester 6.2.0 and 3.4.0 may be
 installed on a given machine — make sure Pester 6 is what actually loads.
+See [ADR-0003](docs/adr/0003-pester-6-assertion-dsl.md).
 
 `tests/CodeQuality.Tests.ps1` is a **quality gate**, not a unit test: it
 parses every `source/*/public|private/**/*.ps1` file and runs
 `Invoke-ScriptAnalyzer` against it, tagged `'cq','code-quality'`. Use
 `-ExcludeTag 'cq'` to skip it when iterating on unit tests.
-
-## Known failing tests (current branch state)
-
-As of this writing, `Invoke-Build Test` reports **109 failures**, all in
-`tests/AnalyzerRules/FormatAndStyle/Keywords/KeywordCase.Tests.ps1`, with
-`RuntimeException: Unable to find type [CorrectionExtent]` thrown from
-`Format-KeywordCase.ps1` (inside `New-Correction`, which constructs a
-`[Microsoft.Windows.PowerShell.ScriptAnalyzer.Generic.CorrectionExtent]`).
-The type resolves fine when PSScriptAnalyzer is imported standalone, so
-this looks like a module-load-order issue specific to that test file/task,
-not a missing dependency. Root cause not confirmed — don't assume new
-failures elsewhere are related to this one without checking.
 
 ## Module source layout
 
@@ -67,7 +86,8 @@ order, everything under `enum/`, `classes/`, `private/`, `public/`
 (alphabetically within each, unless a `LoadOrder.txt` exists). `.ps1` files
 are dot-sourced, `.psm1` files are `using module`-d, `.psd1` files are
 `Import-Module`-d. There's no manually maintained export list to edit when
-adding a function — just drop the file in the right folder.
+adding a function — just drop the file in the right folder. See
+[ADR-0002](docs/adr/0002-generic-source-module-loader.md).
 
 ## Rule conventions specific to this repo
 
@@ -76,7 +96,7 @@ adding a function — just drop the file in the right folder.
 - Settings for a rule are resolved hierarchically by
   `Get-RuleSetting` (`source/AnalyzerRules/private/Settings/Get-RuleSetting.ps1`):
   **rule-level setting → category-level setting → top-level `FormatKeywords`
-  fallback**.
+  fallback**. See [ADR-0001](docs/adr/0001-rulecategory-settings-hierarchy.md).
 - Rule function names (`Verb-Noun`) are converted to short settings-key
   names by `Format-RuleName.ps1` (e.g. `Format-TrapStatement` →
   `FormatExceptionHandler` category key) — if you're hunting for where a
