@@ -116,6 +116,13 @@ backlog/priority field exists.
       `Build-Module -SemVer` expects; removes a `Cannot set Prerelease in module manifest` build warning.
 - [ ] `requirements.psd1` lists `PsdKit`, `Configuration`, `Metadata` - confirm these are still the full
       and correct set as new rule categories are implemented.
+- [ ] Move the `StringCase` toolkit out of `source/AnalyzerRules/{enum,public/StringCase}` into its own
+      sibling source module, `source/StringCase/`, in this same repo (own `.psm1`/`.psd1`, own GUID),
+      with `AnalyzerRules.psd1` depending on it via `RequiredModules`. `StringCase` has no dependency on
+      `RuleCategory`/`DiagnosticRecord`/PSScriptAnalyzer types - it's a standalone case-conversion/testing
+      toolkit that `AnalyzerRules`'s `Format-*` rules consume. This is step 1 of a possible later
+      follow-on (its own future Topic, not part of this one) to split it into a fully separate repo/
+      published module.
 
 ## Architecture Decision Records
 
