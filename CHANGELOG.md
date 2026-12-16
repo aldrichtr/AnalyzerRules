@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - Initial release
+- New `Correctness` rule category; `Measure-UnintendedNullOutput` flags `return $null` (which emits one
+  pipeline object, not zero). See
+  [ADR-0007](docs/adr/0007-correctness-category-unintended-null-output.md).
 
 ### Changed
 - `StringCase` split out of `source/AnalyzerRules` into its own sibling source module,
