@@ -33,7 +33,7 @@ function Format-TypeOperator {
         ($ruleArgs.Enable -eq $false)) {
         Write-Debug 'Rule is disabled in settings'
         <#! The Rule is not enabled so we return from the function #>
-        return $null
+        return
       } else {
         # rule is enabled
         if ($ruleArgs.ContainsKey('Case')) {
@@ -44,7 +44,7 @@ function Format-TypeOperator {
             '^cap' { $case = [StringCase]::Capital }
             default {
               Write-Verbose "'$($ruleArgs.Case)' is not a valid setting.  Use 'lower', 'upper', or 'capital'"
-              return $null
+              return
             }
           }
         }
@@ -56,7 +56,7 @@ function Format-TypeOperator {
   }
   process {
     try {
-      $violations = $TrapStatementAst | Select-RuleViolation -Filter {
+      $violations = $CommandAst | Select-RuleViolation -Filter {
         param(
           [Parameter()][Ast]$Ast
         )
