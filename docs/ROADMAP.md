@@ -3,7 +3,8 @@ title: Project Roadmap for AnalyzerRules
 id: 8c6eab9e-01d5-4a19-869d-6df060db2ea2
 ---
 
-> **Last reconciled:** 2026-12-12, on `main` (`065035f`), after merging PR #3.
+> **Last reconciled:** 2026-12-15, on `fix/parameterblock-selectrulename`-adjacent branch
+> `feat/measure-return-null`, after adding the `Correctness` category + `Measure-UnintendedNullOutput`.
 > This roadmap was reconciled against the source tree (not just commit messages).
 > **Architecture decisions are recorded as ADRs in [docs/adr/](adr/README.md).**
 > **Dated research/correction/handoff notes live in [docs/history/](history/README.md)**, linked from here,
@@ -63,6 +64,8 @@ backlog/priority field exists.
   - `FormatAndStyle/Operators` - `Format-TypeOperator` (case of type operators like `-as`/`-is`).
   - `FormatAndStyle/Parameters` - `Format-ParameterBlock`.
   - `Conformance` - `Measure-FunctionNameMatchesFileName`, `Measure-ParameterPosition`.
+  - `Correctness` - `Measure-UnintendedNullOutput` (flags `return $null`, which emits one pipeline
+    object, not zero). See [ADR-0007](adr/0007-correctness-category-unintended-null-output.md).
   - `StringCase` (own sibling module, `source/StringCase/`, not `AnalyzerRules` itself) - a full
     case-conversion/testing toolkit (`Convert-Case`, `ConvertTo-*Case` for Camel, Cobol, Constant, Dot,
     Kebab, Pascal, Snake, Train; `Test-*Case` counterparts; `Test-Case`, `Test-StringCase`,
@@ -170,6 +173,11 @@ necessarily changing source) - see `Format-RuleName.ps1`'s `.DESCRIPTION` for th
 - [x] **Conformance** - naming/structure conformance checks *(Group)*
   - [x] Measure-FunctionNameMatchesFileName
   - [x] Measure-ParameterPosition
+- [x] **Correctness** - runtime-behavior footguns (unintended output, accidental side effects) *(Group)*
+  - [x] Measure-UnintendedNullOutput
+  - [ ] Measure-UnintendedNullOutput: broaden to also catch a trailing bare `$null` as the last statement
+        of a scriptblock with no `return` keyword (same phantom-output bug, different AST shape - see
+        [ADR-0007](adr/0007-correctness-category-unintended-null-output.md)'s "Consequences")
 - [x] **StringCase** - case conversion/testing toolkit (own sibling module, `source/StringCase/`, not
       rules themselves - see [ADR-0006](adr/0006-stringcase-sibling-source-module.md)) *(Group)*
   - [x] Convert-Case / ConvertTo-StringCaseType / Get-CasePattern / Split-Phrase / Test-Case /
