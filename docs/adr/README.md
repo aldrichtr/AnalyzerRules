@@ -22,3 +22,4 @@ what we **will do**. Lightweight **Michael Nygard** format.
 |          [0004](0004-git-tag-semver-versioning.md)          | SemVer computed at build time from git tags (`git describe`); `ModuleVersion` not hand-edited | Accepted |
 |          [0005](0005-build-time-type-resolution-fixes.md)   | Build-time type resolution fixes: `.ps1` classes/enums, attribute-shorthand accelerators, `[OutputType]` qualification, `-NoEnumerate` collections | Accepted |
 |          [0006](0006-stringcase-sibling-source-module.md)   | Split `StringCase` into its own sibling source module (`source/StringCase/`), `RequiredModules` + cross-module type-accelerator `suffix.ps1` | Accepted |
+|          [0007](0007-correctness-category-unintended-null-output.md) | New `Correctness` rule category; `Measure-UnintendedNullOutput` flags `return $null` | Accepted |
