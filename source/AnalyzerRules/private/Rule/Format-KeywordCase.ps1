@@ -92,7 +92,7 @@ function Format-KeywordCase {
   foreach ($c in $patternCaseMap.Values) {
     if ($c -ne [StringCase]::None) { $hasEnforcement = $true; break }
   }
-  if (-not $hasEnforcement) { return $null }
+  if (-not $hasEnforcement) { return }
 
   # -- Build predicate (close over $AstType, $allPatterns, $patternCaseMap) --
   [scriptblock]$predicate = {
@@ -118,7 +118,7 @@ function Format-KeywordCase {
     throw "Error finding violations for rule '$ruleName': $_"
   }
 
-  if ($violations.Count -eq 0) { return $null }
+  if ($violations.Count -eq 0) { return }
 
   # -- Build diagnostic records --
   $results = New-DiagnosticRecordCollection

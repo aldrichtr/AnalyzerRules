@@ -31,7 +31,7 @@ function Format-ParameterBlock {
   )
   begin {
     $self = $MyInvocation.MyCommand
-    $ruleName = $self | Select-RuleName
+    $ruleName = $self | Select-ShortName
 
     # SECTION Category Settings
 
@@ -212,8 +212,8 @@ function Format-ParameterBlock {
 
         $head = [regex]::Escape('[Parameter(')
         $foot = [regex]::Escape(')]')
-        $hindent = $extent | Get-Indent -Argument $head
-        $findent = $extent | Get-Indent -Argument $foot
+        $hindent = $extent | Get-Indent -AtText $head
+        $findent = $extent | Get-Indent -AtText $foot
 
         $heading = "$hindent$head"
         $footing = "$findent$foot"
@@ -238,7 +238,7 @@ function Format-ParameterBlock {
           Extent               = $extent
           SuggestedCorrections = $correction
         }
-        $results += (New-PSSADiagnosticRecord @options)
+        $results += (New-DiagnosticRecord @options)
       } # end foreach violation
     } # end if violations
   } end {
